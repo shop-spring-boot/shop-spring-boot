@@ -151,4 +151,14 @@ Three things that are easy to miss:
 ./mvnw test -Dtest=MoneyTest     # one class
 ```
 
-Describe here how to run your end-to-end test when you do the challenge.
+The end-to-end test (`ProductPageE2E`, tagged `e2e`) drives the real product page in headless
+Chromium. It is excluded from the default build (`./mvnw test` / `./mvnw verify`) by the
+`excludedGroups` property in `pom.xml`.
+
+```bash
+# once, to download the browser Playwright drives
+./mvnw exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"
+
+# the e2e test on its own (clears the default exclusion for this run)
+./mvnw test -Dtest=ProductPageE2E -DexcludedGroups=
+```

@@ -19,9 +19,13 @@
   <properties>
     <java.version>25</java.version>
     <jjwt.version>0.13.0</jjwt.version>
+    <playwright.version>1.65.1</playwright.version>
     <!-- Empty on purpose. It lets you write @{argLine} in the Surefire configuration (Task 3 hint)
          before JaCoCo exists; JaCoCo's prepare-agent fills it in Task 5. -->
     <argLine/>
+    <!-- The @Tag("e2e") test opts out of the default build (Surefire reads this below) and back in
+         with "-DexcludedGroups=" on the command line. -->
+    <excludedGroups>e2e</excludedGroups>
   </properties>
 
   <dependencies>
@@ -139,6 +143,20 @@
       <artifactId>spring-boot-resttestclient</artifactId>
       <scope>test</scope>
     </dependency>
+
+    <!-- ===== Challenge: consumer-driven contract for GET /prices/{sku} ===== -->
+    <dependency>
+      <groupId>au.com.dius.pact.consumer</groupId>
+      <artifactId>junit5</artifactId>
+      <version>4.7.5</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.microsoft.playwright</groupId>
+      <artifactId>playwright</artifactId>
+      <version>${playwright.version}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -162,6 +180,7 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <argLine>@{argLine} -XX:+EnableDynamicAgentLoading</argLine>
+          <excludedGroups>${excludedGroups}</excludedGroups>
           <statelessTestsetReporter
               implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
             <usePhrasedFileName>false</usePhrasedFileName>
@@ -229,6 +248,13 @@
             </configuration>
           </execution>
         </executions>
+      </plugin>
+      <!-- Not bound to a phase: run by hand once, to download the browser Playwright drives
+           ("./mvnw exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium""). -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.6.4</version>
       </plugin>
     </plugins>
   </build>
