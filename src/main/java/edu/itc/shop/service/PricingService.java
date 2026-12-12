@@ -49,8 +49,11 @@ public class PricingService {
      * </ul>
      */
     public Money discounted(Money net, Percent off) {
+        // Bug #103: this used to round HALF_EVEN while Money (and the cart, via percentOff) rounds
+        // HALF_UP, so a half-cent result such as 50 % off 0.05 (0.025) could show 0.02 here but 0.03
+        // in the cart. Rounding the same way keeps the cart and the invoice in agreement.
         BigDecimal remaining = BigDecimal.valueOf(100L - off.value());
-        BigDecimal reduced = net.amount().multiply(remaining).divide(HUNDRED, 2, RoundingMode.HALF_EVEN);
+        BigDecimal reduced = net.amount().multiply(remaining).divide(HUNDRED, 2, RoundingMode.HALF_UP);
         boolean freeByRounding = reduced.signum() == 0 && off.value() < 100 && net.amount().signum() > 0;
         return new Money(freeByRounding ? ONE_CENT : reduced, net.currency());
     }

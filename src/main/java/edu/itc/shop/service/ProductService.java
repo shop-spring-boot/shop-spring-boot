@@ -50,9 +50,12 @@ public class ProductService {
      * spaces before or after the text. Without a query ({@code null} or only spaces) all products.
      */
     public List<ProductDto> search(String query) {
-        List<Product> found = query == null || query.isBlank()
+        // Bug #102: a trailing/leading space on an otherwise valid query used to reach the
+        // repository untrimmed, so "keyboard " never matched "Mechanical Keyboard".
+        String trimmed = query == null ? null : query.trim();
+        List<Product> found = trimmed == null || trimmed.isEmpty()
                 ? repo.findAll()
-                : repo.findByNameContainingIgnoreCase(query);
+                : repo.findByNameContainingIgnoreCase(trimmed);
         return found.stream().map(ProductDto::from).toList();
     }
 
@@ -64,9 +67,10 @@ public class ProductService {
     @Transactional
     public ProductDto restock(long id, int delta) {
         Product product = repo.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
-        // how many units are on the shelf just before the last requested unit is taken
-        int beforeLastUnit = product.stock() + delta + 1;
-        if (beforeLastUnit < 0) {
+        // Bug #101: the old check only rejected a delta one unit past empty (stock + delta + 1 < 0),
+        // so e.g. stock 5 with delta -6 slipped through and left the stock at -1. The stock after the
+        // change is simply stock + delta, and that is what must not go negative.
+        if (product.stock() + delta < 0) {
             throw new InsufficientStockException(id, product.stock(), -delta);
         }
         product.changeStock(delta);
