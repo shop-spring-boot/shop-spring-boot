@@ -1,0 +1,148 @@
+package edu.itc.shop.service;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+
+import edu.itc.shop.domain.Money;
+import edu.itc.shop.domain.Product;
+import edu.itc.shop.repository.ProductRepository;
+import edu.itc.shop.web.dto.CreateProduct;
+import edu.itc.shop.web.dto.ProductDto;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InOrder;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static edu.itc.shop.testing.ProductBuilder.aProduct;
+import static edu.itc.shop.testing.Products.keyboard;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class ProductServiceTest {
+
+    @Mock
+    ProductRepository repo;
+
+    @Mock
+    PriceClient prices;
+
+    @Captor
+    ArgumentCaptor<Product> savedProduct;
+
+    final Clock clock = Clock.fixed(Instant.parse("2026-09-25T10:00:00Z"), ZoneOffset.UTC);
+
+    ProductService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new ProductService(repo, prices, clock);
+    }
+
+    @Test
+    void createFetchesThePriceThenSavesTheProduct() {
+        when(prices.currentPrice("KB-01")).thenReturn(Money.of("49.90"));
+        when(repo.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ProductDto dto = service.create(new CreateProduct("KB-01", "Mechanical Keyboard"));
+
+        verify(repo).save(savedProduct.capture());
+        Product saved = savedProduct.getValue();
+        assertThat(saved.sku()).isEqualTo("KB-01");
+        assertThat(saved.priceCents()).isEqualTo(4990);
+        assertThat(saved.createdAt()).isEqualTo(clock.instant());
+
+        InOrder inOrder = inOrder(prices, repo);
+        inOrder.verify(prices).currentPrice("KB-01");
+        inOrder.verify(repo).save(any());
+
+        assertThat(dto.priceCents()).isEqualTo(4990);
+    }
+
+    @Test
+    void createDoesNotSaveWhenThePriceApiIsDown() {
+        when(prices.currentPrice("KB-01")).thenThrow(new PriceUnavailableException("The price API answered 503"));
+
+        assertThatThrownBy(() -> service.create(new CreateProduct("KB-01", "Mechanical Keyboard")))
+                .isInstanceOf(PriceUnavailableException.class)
+                .hasMessage("The price API answered 503");
+
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    void getReturnsExistingProduct() {
+        Product product = keyboard();
+        when(repo.findById(1L)).thenReturn(Optional.of(product));
+
+        ProductDto dto = service.get(1L);
+
+        assertThat(dto.sku()).isEqualTo("KB-01");
+        assertThat(dto.name()).isEqualTo("Mechanical Keyboard");
+        assertThat(dto.priceCents()).isEqualTo(4990);
+        assertThat(dto.stock()).isEqualTo(5);
+    }
+
+    @Test
+    void getThrowsWhenTheProductIsMissing() {
+        when(repo.findById(42L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.get(42L))
+                .isInstanceOf(ProductNotFoundException.class)
+                .hasMessage("Product 42 not found");
+    }
+
+    @Test
+    void searchReturnsAllProductsWhenTheQueryIsBlank() {
+        when(repo.findAll()).thenReturn(List.of(keyboard()));
+
+        List<ProductDto> found = service.search("  ");
+
+        assertThat(found).extracting(ProductDto::sku).containsExactly("KB-01");
+    }
+
+    @Test
+    void searchDelegatesToTheDerivedQueryForANonBlankQuery() {
+        when(repo.findByNameContainingIgnoreCase("key")).thenReturn(List.of(keyboard()));
+
+        List<ProductDto> found = service.search("key");
+
+        assertThat(found).extracting(ProductDto::sku).containsExactly("KB-01");
+    }
+
+    @Test
+    void restockIncreasesTheStockAndSaves() {
+        Product product = aProduct().withStock(5).build();
+        when(repo.findById(1L)).thenReturn(Optional.of(product));
+
+        ProductDto dto = service.restock(1L, 3);
+
+        assertThat(dto.stock()).isEqualTo(8);
+        verify(repo).save(product);
+    }
+
+    @Test
+    void restockRejectsRemovingMoreUnitsThanInStock() {
+        Product product = aProduct().withStock(5).build();
+        when(repo.findById(1L)).thenReturn(Optional.of(product));
+
+        assertThatThrownBy(() -> service.restock(1L, -10))
+                .isInstanceOf(InsufficientStockException.class);
+
+        verifyNoInteractions(prices);
+    }
+}
