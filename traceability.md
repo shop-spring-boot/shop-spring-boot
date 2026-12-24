@@ -24,3 +24,19 @@
 - **BorrowBookTest:** `mainSuccessScenario`, `ext2aCardRejected`, `ext3aFineAboveLimit`, `ext5aCopyReserved`
 - **ReturnBookTest:** `mainSuccessScenario`, `ext4aLateReturnCreatesFine`, `ext5aCopyDamaged`, `ext6aCopyHeldForReservation`
 - **PayFineTest:** `mainSuccessScenario`, `ext6aCampusPayDeclined`, `ext6bCampusPayUnreachable`
+
+## Inter-Library Loan (ILL) Extension — R11–R14
+
+| Req | Requirement Description                                                           | UC13 | UC14 | UC15 | UC16 | Test class (JUnit 6)        |
+| --- | --------------------------------------------------------------------------------- | ---- | ---- | ---- | ---- | --------------------------- |
+| R11 | Members may request titles not owned locally through the consortium ILL Hub API   | x    |      |      |      | RequestInterLibraryLoanTest |
+| R12 | Librarians receive incoming partner items and trigger member pickup notifications |      | x    |      |      | ReceivePartnerItemTest      |
+| R13 | Librarians return partner items; overdue items trigger a fine extension (`UC-04`) |      |      | x    |      | ReturnPartnerItemTest       |
+| R14 | Partner libraries may request available campus copies via the ILL Hub API         |      |      |      | x    | LendCopyToPartnerTest       |
+
+### ILL Scenario Test Methods
+
+- **RequestInterLibraryLoanTest:** `mainSuccessScenario`, `ext3aTitleNotAvailable`, `ext5aHubUnreachable`
+- **ReceivePartnerItemTest:** `mainSuccessScenario`
+- **ReturnPartnerItemTest:** `mainSuccessScenario`, `extPartnerItemOverdue`
+- **LendCopyToPartnerTest:** `mainSuccessScenario`

@@ -1,0 +1,61 @@
+@startuml ill
+left to right direction
+skinparam packageStyle rectangle
+
+' ---- primary actors (left) ----
+actor Member
+actor Librarian
+
+Member -[hidden]down- Librarian
+
+rectangle "Campus Library System — ILL Subsystem" {
+  usecase "UC-13 Request inter-library loan" as UC13
+  usecase "UC-14 Receive partner item"       as UC14
+  usecase "UC-15 Return partner item"        as UC15
+  usecase "UC-16 Lend copy to partner"       as UC16
+  usecase "UC-11 Authenticate"               as UC11
+  usecase "UC-04 Pay fine"                   as UC04
+  usecase "Suggest purchase / fallback"      as UC13a
+
+  note right of UC13
+    extension points
+    title unavailable in consortium
+    ILL Hub unreachable
+  end note
+
+  note right of UC15
+    extension points
+    partner item overdue
+  end note
+}
+
+' ---- external system actors (right) ----
+actor "Partner library\n(ILL Hub API)" as ILL <<system>>
+actor "University IdP"                 as IdP <<system>>
+actor "Mail relay"                     as Mail <<system>>
+
+' ---- primary associations ----
+Member    -- UC13
+Librarian -- UC14
+Librarian -- UC15
+
+' ---- external system associations ----
+' Note: Partner library is supporting for UC-13..UC-15,
+'       and primary initiator for UC-16 (sends lending request to us).
+UC13 -- ILL
+UC14 -- ILL
+UC15 -- ILL
+ILL  -- UC16 : <<initiates>>
+
+UC11 -- IdP
+UC13 -- Mail
+UC14 -- Mail
+UC15 -- Mail
+
+' ---- include ----
+UC13 ..> UC11 : <<include>>
+
+' ---- extend ----
+UC13a ..> UC13 : <<extend>>\n[title not available\nin consortium]
+UC04  ..> UC15 : <<extend>>\n[partner item overdue]
+@enduml
