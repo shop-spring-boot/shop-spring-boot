@@ -1,0 +1,33 @@
+@startuml packages
+left to right direction
+skinparam packageStyle rectangle
+package "Circulation" as Circulation {
+  usecase "UC-01 Borrow book" as UC01
+  usecase "UC-02 Return book" as UC02
+  usecase "UC-03 Reserve book" as UC03
+  usecase "UC-06 View my account" as UC06
+  usecase "UC-08 Extend loan" as UC08
+  usecase "UC-11 Authenticate" as UC11
+}
+package "Catalogue" as Catalogue {
+  usecase "UC-05 Search catalogue" as UC05
+  usecase "UC-07 Manage catalogue" as UC07
+  usecase "UC-12 Request purchase" as UC12
+}
+package "Payments" as Payments {
+  usecase "UC-04 Pay fine" as UC04
+  usecase "UC-09 Waive fine" as UC09
+}
+package "Notifications" as Notifications {
+  usecase "UC-10 Send due-date reminder" as UC10
+}
+package "Inter-library loans" as Interlibrary {
+  usecase "UC-13 Request inter-library loan" as UC13
+  usecase "UC-14 Receive partner item" as UC14
+  usecase "UC-15 Return partner item" as UC15
+  usecase "UC-16 Lend copy to partner" as UC16
+}
+Catalogue ..> Circulation : <<use>>
+Payments ..> Circulation : <<use>>
+Interlibrary ..> Circulation : <<use>>
+@enduml

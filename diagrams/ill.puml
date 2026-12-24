@@ -1,0 +1,37 @@
+@startuml ill
+left to right direction
+skinparam packageStyle rectangle
+actor Member
+actor Librarian
+actor "Partner library\n(via ILL Hub)" as Partner <<system>>
+rectangle "Campus Library System" {
+  usecase "UC-13\nRequest inter-library loan" as UC13
+  usecase "UC-14\nReceive partner item" as UC14
+  usecase "UC-15\nReturn partner item" as UC15
+  usecase "UC-16\nLend copy to partner" as UC16
+  usecase "UC-11\nAuthenticate" as UC11
+}
+actor "University IdP" as IdP <<system>>
+actor "Mail relay" as Mail <<system>>
+Member -- UC13
+Librarian -- UC14
+Librarian -- UC15
+Partner -- UC16
+UC13 -- Partner
+UC14 -- Mail
+UC15 -- Partner
+UC11 -- IdP
+UC13 ..> UC11 : <<include>>
+UC14 ..> UC11 : <<include>>
+UC15 ..> UC11 : <<include>>
+note top of UC13
+  extension 3a: title not available in the consortium
+  (Member is told by e-mail)
+end note
+note bottom of UC15
+  extension: partner item overdue
+  (reminder e-mail, Librarian follows up)
+end note
+UC13 -- Mail
+UC15 -- Mail
+@enduml
