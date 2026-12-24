@@ -1,0 +1,79 @@
+@startuml library-v2
+left to right direction
+skinparam packageStyle rectangle
+
+' ---- actor generalization ----
+actor Member
+actor Student
+actor Staff
+Student --|> Member
+Staff   --|> Member
+
+actor Librarian
+actor Visitor
+actor Time <<time>>
+
+Member -[hidden]down- Librarian
+Librarian -[hidden]down- Visitor
+Visitor -[hidden]down- Time
+
+rectangle "Campus Library System" {
+  usecase "UC-01 Borrow book"             as UC01
+  usecase "UC-02 Return book"             as UC02
+  usecase "UC-03 Reserve book"            as UC03
+  usecase "UC-04 Pay fine"                as UC04
+  usecase "UC-05 Search catalogue"        as UC05
+  usecase "UC-06 View my account"         as UC06
+  usecase "UC-07 Manage catalogue"        as UC07
+  usecase "UC-08 Extend loan"             as UC08
+  usecase "UC-09 Waive fine"              as UC09
+  usecase "UC-10 Send due-date reminders" as UC10
+  usecase "UC-11 Authenticate"            as UC11
+  usecase "UC-12 Request purchase"        as UC12
+
+  note right of UC02
+    extension points
+    fine outstanding
+  end note
+}
+
+' ---- supporting actors (right) ----
+actor "University IdP" as IdP <<system>>
+actor "CampusPay"      as Pay <<system>>
+actor "Mail relay"     as Mail <<system>>
+
+' ---- primary actor associations ----
+Member -- UC01
+Member -- UC02
+Member -- UC03
+Member -- UC04
+Member -- UC05
+Member -- UC06
+Staff  -- UC12
+
+Visitor -- UC05
+
+Librarian -- UC07
+Librarian -- UC08
+Librarian -- UC09
+
+Time -- UC10
+
+' ---- include: base ..> included ----
+UC01 ..> UC11 : <<include>>
+UC02 ..> UC11 : <<include>>
+UC03 ..> UC11 : <<include>>
+UC04 ..> UC11 : <<include>>
+UC06 ..> UC11 : <<include>>
+
+' ---- extend: extension ..> base ----
+UC04 ..> UC02 : <<extend>>\n[fine outstanding]
+
+' ---- supporting actor associations ----
+UC11 -- IdP
+UC04 -- Pay
+UC02 -- Mail
+UC03 -- Mail
+UC10 -- Mail
+@enduml
+

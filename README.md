@@ -40,3 +40,12 @@ java -jar tools\plantuml.jar -checkonly diagrams\<name>.puml
 | `<<extend>>`      | UC-04 → UC-02 `[fine outstanding]`        | Optional: only triggered on late returns; UC-02 remains valid without paying immediately       | `<<include>>` (wrong: not every return has a fine) |
 | Generalization    | Student, Staff `--\|>` Member             | Share core library goals; Staff adds UC-12 Request purchase                                    | Separate actors with duplicated lines              |
 | **Rejected** gen. | Pay online / Pay at desk `--\|>` Pay fine | Flows differ only in one payment step; separate use cases add clutter                          | Kept as extensions inside UC-04 spec               |
+
+## Six-Point Quality Checklist
+
+- [x] System boundary clearly drawn and named `Campus Library System`
+- [x] Every use case expresses a user/system goal (verb + object, no UI steps)
+- [x] Actors represent external roles only; primary on left, supporting on right
+- [x] All `<<include>>`, `<<extend>>`, and generalization arrows point correctly
+- [x] Diagram is readable at a glance (12 ellipses, clean grouping, stable `UC-nn` IDs)
+- [x] Every requirement (R1–R10) traces to at least one use case and test class
