@@ -1,0 +1,61 @@
+@startuml library-v1
+left to right direction
+skinparam packageStyle rectangle
+
+' ---- primary actors (left) ----
+actor Member
+actor Librarian
+actor Visitor
+actor Time <<time>>
+
+Member -[hidden]down- Librarian
+Librarian -[hidden]down- Visitor
+Visitor -[hidden]down- Time
+
+rectangle "Campus Library System" {
+  usecase "UC-01 Borrow book"             as UC01
+  usecase "UC-02 Return book"             as UC02
+  usecase "UC-03 Reserve book"            as UC03
+  usecase "UC-04 Pay fine"                as UC04
+  usecase "UC-05 Search catalogue"        as UC05
+  usecase "UC-06 View my account"         as UC06
+  usecase "UC-07 Manage catalogue"        as UC07
+  usecase "UC-08 Extend loan"             as UC08
+  usecase "UC-09 Waive fine"              as UC09
+  usecase "UC-10 Send due-date reminders" as UC10
+}
+
+' ---- supporting actors (right) ----
+actor "University IdP" as IdP <<system>>
+actor "CampusPay"      as Pay <<system>>
+actor "Mail relay"     as Mail <<system>>
+
+' ---- primary actor associations ----
+Member -- UC01
+Member -- UC02
+Member -- UC03
+Member -- UC04
+Member -- UC05
+Member -- UC06
+
+Visitor -- UC05
+
+Librarian -- UC07
+Librarian -- UC08
+Librarian -- UC09
+
+Time -- UC10
+
+' ---- supporting actor associations ----
+UC01 -- IdP
+UC02 -- IdP
+UC03 -- IdP
+UC04 -- IdP
+UC06 -- IdP
+
+UC04 -- Pay
+
+UC02 -- Mail
+UC03 -- Mail
+UC10 -- Mail
+@enduml
