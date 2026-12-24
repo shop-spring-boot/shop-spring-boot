@@ -1,0 +1,19 @@
+@startuml context
+left to right direction
+skinparam packageStyle rectangle
+actor Member
+actor Librarian
+actor Visitor
+actor "Time" as Time <<time>>
+rectangle "Campus Library System" as CLS
+actor "University IdP" as IdP <<system>>
+actor CampusPay <<system>>
+actor "Mail relay" as Mail <<system>>
+Member -- CLS
+Librarian -- CLS
+Visitor -- CLS
+Time -- CLS
+CLS -- IdP
+CLS -- CampusPay
+CLS -- Mail
+@enduml

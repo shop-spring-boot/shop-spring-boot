@@ -1,0 +1,9 @@
+@startuml hello
+left to right direction
+skinparam packageStyle rectangle
+actor Member
+rectangle "Campus Library System" {
+  usecase "Search catalogue" as UC05
+}
+Member -- UC05
+@enduml
