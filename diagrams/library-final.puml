@@ -1,0 +1,60 @@
+@startuml library-final
+left to right direction
+skinparam packageStyle rectangle
+actor Member
+actor Student
+actor Staff
+Student --|> Member
+Staff --|> Member
+actor Librarian
+actor Visitor
+actor "Time" as Time <<time>>
+rectangle "Campus Library System" {
+  usecase "UC-01\nBorrow book" as UC01
+  usecase "UC-02\nReturn book" as UC02
+  usecase "UC-03\nReserve book" as UC03
+  usecase "UC-04\nPay fine" as UC04
+  usecase "UC-05\nSearch catalogue" as UC05
+  usecase "UC-06\nView my account" as UC06
+  usecase "UC-07\nManage catalogue" as UC07
+  usecase "UC-08\nExtend loan" as UC08
+  usecase "UC-09\nWaive fine" as UC09
+  usecase "UC-10\nSend due-date reminder" as UC10
+  usecase "UC-11\nAuthenticate" as UC11
+  usecase "UC-12\nRequest purchase" as UC12
+  note bottom of UC02
+    extension points
+    fine outstanding
+  end note
+}
+actor "University IdP" as IdP <<system>>
+actor CampusPay <<system>>
+actor "Mail relay" as Mail <<system>>
+Member -- UC01
+Member -- UC02
+Member -- UC03
+Member -- UC04
+Member -- UC05
+Member -- UC06
+Visitor -- UC05
+Librarian -- UC07
+Librarian -- UC08
+Librarian -- UC09
+Time -- UC10
+Staff -- UC12
+UC02 --- Mail
+UC03 --- Mail
+UC10 --- Mail
+UC04 --- CampusPay
+UC11 --- IdP
+UC01 ..> UC11 : <<include>>
+UC02 ..> UC11 : <<include>>
+UC03 ..> UC11 : <<include>>
+UC04 ..> UC11 : <<include>>
+UC06 ..> UC11 : <<include>>
+UC07 ..> UC11 : <<include>>
+UC08 ..> UC11 : <<include>>
+UC09 ..> UC11 : <<include>>
+UC12 ..> UC11 : <<include>>
+UC04 ..> UC02 : <<extend>>\n[fine outstanding]
+@enduml
